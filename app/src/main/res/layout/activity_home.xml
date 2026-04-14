@@ -34,35 +34,4 @@
             android:text="All Apps" />
     </LinearLayout>
 
-    <View
-        android:id="@+id/drawerScrim"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#80000000"
-        android:visibility="gone" />
-
-    <LinearLayout
-        android:id="@+id/appsDrawer"
-        android:layout_width="match_parent"
-        android:layout_height="380dp"
-        android:layout_gravity="bottom"
-        android:background="#1E1E1E"
-        android:orientation="vertical"
-        android:padding="12dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="All Apps"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/appList"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginTop="8dp" />
-    </LinearLayout>
-
 </FrameLayout>

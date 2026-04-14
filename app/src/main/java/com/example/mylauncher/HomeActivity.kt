@@ -8,27 +8,23 @@ import android.os.Handler
 import android.os.Bundle
 import android.os.Looper
 import android.os.Build
-import android.provider.DocumentsContract
+import android.view.GestureDetector
+import android.view.MotionEvent
 import android.view.View
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.viewModels
 import androidx.core.app.ActivityCompat
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
+import com.example.greg.R
 import com.example.greg.databinding.ActivityHomeBinding
-import com.example.mylauncher.adapter.AppListAdapter
 import com.example.mylauncher.util.WallpaperManager
-import com.example.mylauncher.viewmodel.AppViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.abs
 
 class HomeActivity : ComponentActivity() {
     private lateinit var binding: ActivityHomeBinding
-    private val viewModel: AppViewModel by viewModels()
-    private lateinit var appListAdapter: AppListAdapter
     private val timeFormatter = SimpleDateFormat("HH:mm", Locale.getDefault())
     private val clockHandler = Handler(Looper.getMainLooper())
 
@@ -66,34 +62,37 @@ class HomeActivity : ComponentActivity() {
 
         requestWallpaperPermissionIfNeeded()
 
-        appListAdapter = AppListAdapter { appInfo ->
-            hideAppsDrawer()
-            launchApp(appInfo.packageName)
-        }
-
-        binding.appList.layoutManager = LinearLayoutManager(this)
-        binding.appList.adapter = appListAdapter
-        binding.appsDrawer.post {
-            binding.appsDrawer.translationY = binding.appsDrawer.height.toFloat()
-        }
-
-        viewModel.apps.observe(this) {
-            appListAdapter.updateApps(it)
-        }
-
         binding.allAppsButton.setOnClickListener {
-            showAppsDrawer()
+            openAppDrawer()
         }
-
-        binding.drawerScrim.setOnClickListener {
-            hideAppsDrawer()
-        }
-
-        viewModel.loadApps()
 
         binding.root.setOnLongClickListener {
             showWallpaperChooser()
             true
+        }
+        val gestureDetector = GestureDetector(
+            this,
+            object : GestureDetector.SimpleOnGestureListener() {
+                override fun onFling(
+                    e1: MotionEvent?,
+                    e2: MotionEvent,
+                    velocityX: Float,
+                    velocityY: Float
+                ): Boolean {
+                    if (e1 == null) return false
+                    val deltaY = e2.y - e1.y
+                    val deltaX = e2.x - e1.x
+                    if (deltaY < -200 && abs(deltaX) < 100) {
+                        openAppDrawer()
+                        return true
+                    }
+                    return false
+                }
+            }
+        )
+        binding.root.setOnTouchListener { _, event ->
+            gestureDetector.onTouchEvent(event)
+            false
         }
 
         applyWallpaper()
@@ -109,14 +108,10 @@ class HomeActivity : ComponentActivity() {
         super.onStop()
     }
 
-    private fun launchApp(packageName: String) {
-        val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
-        if (launchIntent != null) {
-            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(launchIntent)
-        } else {
-            Toast.makeText(this, "Unable to launch app", Toast.LENGTH_SHORT).show()
-        }
+    private fun openAppDrawer() {
+        val intent = Intent(this, AppDrawerActivity::class.java)
+        startActivity(intent)
+        overridePendingTransition(R.anim.slide_up, 0)
     }
 
     private fun applyWallpaper() {
@@ -174,24 +169,6 @@ class HomeActivity : ComponentActivity() {
         ) {
             applyWallpaper()
         }
-    }
-
-    private fun showAppsDrawer() {
-        binding.drawerScrim.visibility = android.view.View.VISIBLE
-        binding.appsDrawer.animate()
-            .translationY(0f)
-            .setDuration(220)
-            .start()
-    }
-
-    private fun hideAppsDrawer() {
-        binding.appsDrawer.animate()
-            .translationY(binding.appsDrawer.height.toFloat())
-            .setDuration(220)
-            .withEndAction {
-                binding.drawerScrim.visibility = android.view.View.GONE
-            }
-            .start()
     }
 
     private companion object {
