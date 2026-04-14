@@ -15,7 +15,10 @@
         android:theme="@style/Theme.Greg">
         <activity
             android:name="com.example.mylauncher.HomeActivity"
-            android:exported="true">
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />
